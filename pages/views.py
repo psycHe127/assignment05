@@ -1,8 +1,8 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponseBadRequest
 from django.contrib import messages
-from pages.forms import PostForm
-from pages.models import Post
+from pages.forms import PostForm, CommentForm
+from pages.models import Post, Comment
 
 # Create your views here.
 def home(request):
@@ -48,9 +48,26 @@ def post_create(request):
     return render(request, 'post_form.html', {'form': form})
 
 def post_view(request, pk):
-    # post = get_object_or_404(Post, pk=pk)
-    post = Post.objects.get(pk=pk)
-    return render(request, 'post_view.html', {'post': post})
+    post = get_object_or_404(Post, pk=pk)
+    
+    if request.method == 'POST':
+        comment_form = CommentForm(request.POST)
+        if comment_form.is_valid():
+            comment = comment_form.save(commit=False)
+            comment.post = post
+            comment.save()
+            messages.success(request, 'Comment added successfully!')
+            return redirect('post_view', pk=pk)
+        else:
+            messages.error(request, 'Please correct the errors in your comment.')
+    else:
+        comment_form = CommentForm()
+    
+    context = {
+        'post': post,
+        'comment_form': comment_form,
+    }
+    return render(request, 'post_view.html', context)
 
 def post_update(request, pk):
     post = get_object_or_404(Post, pk=pk)

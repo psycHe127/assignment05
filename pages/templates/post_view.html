@@ -18,5 +18,50 @@
          <li>No comment yet.</li>
       {% endfor %}
    </ul>  
- 
+
+   <!-- Comment Form -->
+   <div class="comment-form-section">
+       <h4>Add a Comment</h4>
+       <form method="post" action="{% url 'post_view' post.pk %}">
+           {% csrf_token %}
+           
+           <!-- Author Field -->
+           <div class="form-group">
+               <label for="{{ comment_form.author.id_for_label }}">Your Name:</label>
+               {{ comment_form.author }}
+               {% if comment_form.author.errors %}
+                   <div class="error-messages">
+                       {% for error in comment_form.author.errors %}
+                           <div>{{ error }}</div>
+                       {% endfor %}
+                   </div>
+               {% endif %}
+           </div>
+           
+           <!-- Text Field -->
+           <div class="form-group">
+               <label for="{{ comment_form.text.id_for_label }}">Your Comment:</label>
+               {{ comment_form.text }}
+               {% if comment_form.text.errors %}
+                   <div class="error-messages">
+                       {% for error in comment_form.text.errors %}
+                           <div>{{ error }}</div>
+                       {% endfor %}
+                   </div>
+               {% endif %}
+           </div>
+           
+           <!-- Non-field errors -->
+           {% if comment_form.non_field_errors %}
+               <div class="error-messages">
+                   {% for error in comment_form.non_field_errors %}
+                       <div>{{ error }}</div>
+                   {% endfor %}
+               </div>
+           {% endif %}
+           
+           <button type="submit" class="btn btn-primary">Submit Comment</button>
+       </form>
+   </div>
+
 {% endblock %}

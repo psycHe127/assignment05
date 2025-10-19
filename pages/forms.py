@@ -1,5 +1,5 @@
 from django import forms
-from .models import Post
+from .models import Post, Comment
 
 class PostForm(forms.ModelForm):
     class Meta:
@@ -13,3 +13,31 @@ class PostForm(forms.ModelForm):
         if len(t) < 3:
             raise forms.ValidationError('Title too short.')
         return t
+
+class CommentForm(forms.ModelForm):
+    class Meta:
+        model = Comment
+        fields = ['author', 'text']
+        widgets = {
+            'author': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Your name'
+            }),
+            'text': forms.Textarea(attrs={
+                'class': 'form-control',
+                'placeholder': 'Write your comment here...',
+                'rows': 4
+            })
+        }
+    
+    def clean_author(self):
+        author = self.cleaned_data['author']
+        if len(author.strip()) < 2:
+            raise forms.ValidationError('Author name must be at least 2 characters long.')
+        return author.strip()
+    
+    def clean_text(self):
+        text = self.cleaned_data['text']
+        if len(text.strip()) < 5:
+            raise forms.ValidationError('Comment must be at least 5 characters long.')
+        return text.strip()
